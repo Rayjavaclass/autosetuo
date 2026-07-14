@@ -6,10 +6,12 @@ package frc.robot.subsystems;
 
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Optional;
 import java.util.function.DoubleSupplier;
 
 import org.json.simple.parser.ParseException;
 
+import com.ctre.phoenix6.Utils;
 import com.ctre.phoenix6.hardware.CANcoder;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.swerve.SwerveDrivetrain;
@@ -56,7 +58,7 @@ public class Drivetrain extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder> imp
         headingPID.enableContinuousInput(-Math.PI, Math.PI);
 
         substate = Substate.DRIVE;
-
+        RobotConfig config;
         fcRequest = new SwerveRequest.FieldCentric()
             .withDeadband(Constants.Drivetrain.maxSpeed * Constants.deadband)
             .withRotationalDeadband(Constants.Drivetrain.maxAngularSpeed * Constants.deadband);
@@ -79,6 +81,8 @@ public class Drivetrain extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder> imp
                 RobotConfig.fromGUISettings(),
                 () -> false,
                 this
+                
+                
             );
         }
 
@@ -112,10 +116,11 @@ public class Drivetrain extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder> imp
         return new Translation2d(fieldSpeeds.vxMetersPerSecond, fieldSpeeds.vyMetersPerSecond);
     }
 
-    public void addVisionMeasurements(ArrayList<PoseEstimate> estimates) {
-        for (PoseEstimate estimate : estimates) {
-            Pose2d pose = new Pose2d(estimate.pose.getTranslation(), getHeading());
-            addVisionMeasurement(pose, estimate.timestampSeconds);
+    public void addVisionMeasurements(ArrayList<Optional<Pose2d>> estimates) {
+        for (Optional<Pose2d> estimate : estimates) {
+            if (estimate.isPresent()) {
+                addVisionMeasurement(estimate.get(), Utils.getCurrentTimeSeconds());
+            }
         }
     }
 

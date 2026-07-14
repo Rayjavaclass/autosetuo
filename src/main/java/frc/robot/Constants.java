@@ -192,7 +192,7 @@ public class Constants {
     public static class Vision {
         public static final String leftCamID = "limelight-left", rightCamID = "limelight-right";
 
-        public static final double maxAmbiguity = 0.7;
+        public static final double maxAmbiguity = 0;
     }
 
     public static class Shooter {

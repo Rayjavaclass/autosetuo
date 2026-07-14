@@ -29,7 +29,11 @@ public class Robot extends LoggedRobot {
     }
 
     @Override
-    public void autonomousInit() {}
+    public void autonomousInit() {
+        container.getAutonomousCommand().schedule();
+        Logger.recordOutput("Autonomous/Command", container.getAutonomousCommand().getName());
+
+    }
 
     @Override
     public void autonomousPeriodic() {}

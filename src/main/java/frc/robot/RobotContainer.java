@@ -8,6 +8,14 @@ import java.util.Set;
 
 import org.littletonrobotics.junction.Logger;
 
+import com.pathplanner.lib.auto.AutoBuilder;
+import com.pathplanner.lib.auto.NamedCommands;
+import com.pathplanner.lib.commands.PathPlannerAuto;
+import com.pathplanner.lib.events.PointTowardsZoneTrigger;
+
+import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
+import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
 import frc.robot.StateMachine.State;
@@ -22,6 +30,7 @@ import frc.robot.subsystems.Drivetrain.Substate;
 public class RobotContainer {
     private StateMachine fsm;
     private CommandXboxController controller;
+    private final SendableChooser<Command> autoChooser;
 
     private Drivetrain drivetrain;
     private Vision vision;
@@ -30,6 +39,8 @@ public class RobotContainer {
     private Transfer transfer;
     private Spindexer spindexer;
     private Intake intake;
+
+
 
     public RobotContainer() {
         fsm = new StateMachine();
@@ -41,20 +52,44 @@ public class RobotContainer {
             Constants.Drivetrain.frontLeftConfig, Constants.Drivetrain.frontRightConfig, Constants.Drivetrain.backLeftConfig, Constants.Drivetrain.backRightConfig
         );
         vision = new Vision();
+        intake = new Intake(Constants.Intake.pivotMotorID, Constants.Intake.topRollerMotorID, Constants.Intake.bottomRollerMotorID);
 
         shooter = new Shooter(Constants.Shooter.leftFlywheelMotorID, Constants.Shooter.rightFlywheelMotorID, Constants.Shooter.hoodMotorID);
         transfer = new Transfer(Constants.Transfer.motorID);
         spindexer = new Spindexer(Constants.Spindexer.motorID);
-        intake = new Intake(Constants.Intake.pivotMotorID, Constants.Intake.topRollerMotorID, Constants.Intake.bottomRollerMotorID);
 
         ShotCalculator.configure(
             drivetrain::getEstimatedPose,
             drivetrain::getVelocity
         );
+        NamedCommands.registerCommand("Intake", fsm.requestStateCmd(State.INTAKE));
+        NamedCommands.registerCommand("shooting", fsm.requestStateCmd(State.SHOOT));        
+        NamedCommands.registerCommand("Driving", fsm.requestStateCmd(State.INTAKE_AND_SNAKE));
 
         configureFSM();
         configureBindings();
+        
+        autoChooser = AutoBuilder.buildAutoChooser("MyFirstAuto");
+
+        
+        boolean isCompetition = true;
+
+    // Build an auto chooser. This will use Commands.none() as the default option.
+    // As an example, this will only show autos that start with "comp" while at
+    // competition as defined by the programmer
+
+
+    SmartDashboard.putData("Auto Chooser", autoChooser);
+
+        
     }
+    public Command getAutonomousCommand() {
+    // This method loads the auto when it is called, however, it is recommended
+    // to first load your paths/autos when code starts, then return the
+    // pre-loaded auto/path
+    return autoChooser.getSelected();
+
+  }
 
     private void configureFSM() {
         fsm.configureState(
@@ -150,6 +185,7 @@ public class RobotContainer {
                 transfer.setSubstateCmd(Transfer.Substate.OFF)
             )
         );
+        
 
         fsm.addTransition(State.SHOOT, State.SHOOT_AND_INTAKE, () -> intake.setSubstateCmd(Intake.Substate.ON));
         fsm.addTransition(State.SHOOT_AND_INTAKE, State.SHOOT, () -> intake.setSubstateCmd(Intake.Substate.RAMP));
