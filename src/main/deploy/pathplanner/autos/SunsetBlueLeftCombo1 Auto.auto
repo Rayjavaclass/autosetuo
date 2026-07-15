@@ -1,0 +1,43 @@
+{
+  "version": "2025.0",
+  "command": {
+    "type": "sequential",
+    "data": {
+      "commands": [
+        {
+          "type": "path",
+          "data": {
+            "pathName": "1st Swipe Path"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "intaking"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "FeedandHub Path"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "shooting"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "ShootandReload Path"
+          }
+        }
+      ]
+    }
+  },
+  "resetOdom": true,
+  "folder": null,
+  "choreoAuto": false
+}

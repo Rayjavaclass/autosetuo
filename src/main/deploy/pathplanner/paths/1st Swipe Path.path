@@ -8,8 +8,8 @@
       },
       "prevControl": null,
       "nextControl": {
-        "x": 5.000000000000004,
-        "y": 7.346096385542169
+        "x": 4.937048192771084,
+        "y": 6.056626506024097
       },
       "isLocked": false,
       "linkedName": null
@@ -24,7 +24,7 @@
         "y": 9.652132530120456
       },
       "nextControl": null,
-      "isLocked": true,
+      "isLocked": false,
       "linkedName": "Feeding"
     }
   ],

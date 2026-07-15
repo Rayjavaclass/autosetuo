@@ -11,6 +11,7 @@ import org.littletonrobotics.junction.Logger;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.auto.NamedCommands;
 import com.pathplanner.lib.commands.PathPlannerAuto;
+import com.pathplanner.lib.events.EventTrigger;
 import com.pathplanner.lib.events.PointTowardsZoneTrigger;
 
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
@@ -18,6 +19,7 @@ import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.button.CommandXboxController;
+import edu.wpi.first.wpilibj2.command.button.Trigger;
 import frc.robot.StateMachine.State;
 import frc.robot.subsystems.Drivetrain;
 import frc.robot.subsystems.Intake;
@@ -65,11 +67,19 @@ public class RobotContainer {
         NamedCommands.registerCommand("Intake", fsm.requestStateCmd(State.INTAKE));
         NamedCommands.registerCommand("shooting", fsm.requestStateCmd(State.SHOOT));        
         NamedCommands.registerCommand("Driving", fsm.requestStateCmd(State.INTAKE_AND_SNAKE));
+        new EventTrigger("intaking")
+            .onTrue(fsm.requestStateCmd(State.INTAKE))
+            .onFalse(fsm.requestStateCmd(State.STOW));
 
+        new EventTrigger("shooting")
+            .onTrue(fsm.requestStateCmd(State.SHOOT_AND_INTAKE))
+            .onFalse(fsm.requestStateCmd(State.IDLE));
         configureFSM();
         configureBindings();
         
-        autoChooser = AutoBuilder.buildAutoChooser("MyFirstAuto");
+        autoChooser = AutoBuilder.buildAutoChooser();
+        SmartDashboard.putData("Auto Chooser", autoChooser);
+
 
         
         boolean isCompetition = true;

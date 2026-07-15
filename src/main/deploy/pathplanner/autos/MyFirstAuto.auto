@@ -27,6 +27,12 @@
           "data": {
             "name": "shooting"
           }
+        },
+        {
+          "type": "wait",
+          "data": {
+            "waitTime": 5.0
+          }
         }
       ]
     }

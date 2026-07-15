@@ -30,11 +30,14 @@ import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.math.geometry.Translation2d;
 import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.Notifier;
+import edu.wpi.first.wpilibj.RobotController;
+import edu.wpi.first.wpilibj.smartdashboard.Field2d;
+import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.Subsystem;
 import frc.robot.Constants;
-import frc.robot.LimelightHelpers.PoseEstimate;
 import frc.robot.ShotCalculator;
 
 public class Drivetrain extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder> implements Subsystem {
@@ -45,11 +48,17 @@ public class Drivetrain extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder> imp
         TRENCH_AND_BUMP
     }
 
+    private static final double kSimLoopPeriod = 0.005; // 5 ms
+
     private PIDController headingPID;
-    
+    private Field2d field;
+
     private Substate substate;
     private SwerveRequest.FieldCentric fcRequest;
     private SwerveRequest.RobotCentric rcRequest;
+
+    private Notifier simNotifier = null;
+    private double lastSimTime;
 
     public Drivetrain(SwerveDrivetrainConstants drivetrainConfig, double odomFrequency, SwerveModuleConstants<?, ?, ?>... moduleConfigs) {
         super(TalonFX::new, TalonFX::new, CANcoder::new, drivetrainConfig, odomFrequency, moduleConfigs);
@@ -58,13 +67,25 @@ public class Drivetrain extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder> imp
         headingPID.enableContinuousInput(-Math.PI, Math.PI);
 
         substate = Substate.DRIVE;
-        RobotConfig config;
         fcRequest = new SwerveRequest.FieldCentric()
             .withDeadband(Constants.Drivetrain.maxSpeed * Constants.deadband)
             .withRotationalDeadband(Constants.Drivetrain.maxAngularSpeed * Constants.deadband);
         rcRequest = new SwerveRequest.RobotCentric();
 
         configureAutoBuilder();
+
+        field = new Field2d();
+        SmartDashboard.putData("Field", field);
+
+        // NOTE: Utils.isSimulation() (CTRE) is used here rather than
+        // RobotBase.isSimulation() (WPILib) -- this matches CTRE's own
+        // generated swerve template exactly.
+        if (Utils.isSimulation()) {
+            System.out.println("[Drivetrain] Simulation detected -- starting CTRE sim thread.");
+            startSimThread();
+        } else {
+            System.out.println("[Drivetrain] Running on real hardware -- sim thread not started.");
+        }
     }
 
     private void configureAutoBuilder() {
@@ -73,22 +94,42 @@ public class Drivetrain extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder> imp
                 this::getEstimatedPose,
                 this::resetPose,
                 this::getSpeeds,
-                this::requestSpeeds,
+                (speeds, feedforwards) -> requestSpeeds(speeds),
                 new PPHolonomicDriveController(
                     new PIDConstants(5, 0, 0),
                     new PIDConstants(5, 0, 0)
                 ),
                 RobotConfig.fromGUISettings(),
-                () -> false,
+                () -> {
+                    var alliance = DriverStation.getAlliance();
+                    return alliance.isPresent() && alliance.get() == DriverStation.Alliance.Red;
+                },
                 this
-                
-                
             );
-        }
-
-        catch (IOException | ParseException e) {
+            System.out.println("[Drivetrain] AutoBuilder configured successfully.");
+        } catch (IOException | ParseException e) {
             e.printStackTrace();
+            DriverStation.reportError("PathPlanner AutoBuilder failed to configure: " + e.getMessage(), false);
         }
+    }
+
+    /**
+     * Spins up a background thread that periodically pushes simulated
+     * physics state into the Talon FX / CANcoder / Pigeon2 sim state.
+     * Without this, every device's CAN signals stay stale in simulation
+     * and odometry never updates.
+     */
+    private void startSimThread() {
+        lastSimTime = Utils.getCurrentTimeSeconds();
+
+        simNotifier = new Notifier(() -> {
+            final double currentTime = Utils.getCurrentTimeSeconds();
+            double deltaTime = currentTime - lastSimTime;
+            lastSimTime = currentTime;
+
+            updateSimState(deltaTime, RobotController.getBatteryVoltage());
+        });
+        simNotifier.startPeriodic(kSimLoopPeriod);
     }
 
     public Substate getSubstate() {
@@ -177,12 +218,14 @@ public class Drivetrain extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder> imp
                 targetHeading = (pose.getY() < Constants.Field.bumpLeftY && pose.getY() > Constants.Field.bumpRightY) ? new Rotation2d(45) : Rotation2d.kZero;
                 requestHeadingPID(targetHeading);
                 break;
-        
+
             default:
                 break;
         }
 
         if (DriverStation.isAutonomous()) setControl(rcRequest);
         else setControl(fcRequest);
+
+        field.setRobotPose(getEstimatedPose());
     }
 }
