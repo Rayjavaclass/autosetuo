@@ -1,0 +1,2 @@
+# autosetuo
+FRCautosetup
