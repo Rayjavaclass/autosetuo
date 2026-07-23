@@ -12,7 +12,7 @@ import com.ctre.phoenix6.signals.NeutralModeValue;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
-
+import frc.robot.Constants;
 public class Spindexer extends SubsystemBase {
     public enum Substate {
         OFF,
@@ -37,7 +37,11 @@ public class Spindexer extends SubsystemBase {
     private void configureMotors() {
         TalonFXConfiguration motorConfig = new TalonFXConfiguration();
         motorConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
-
+        motorConfig.CurrentLimits
+            .withSupplyCurrentLimit(Constants.Spindexer.supplyCurrentLimit)
+            .withSupplyCurrentLimitEnable(true)
+            .withStatorCurrentLimit(Constants.Spindexer.statorCurrentLimit)
+            .withStatorCurrentLimitEnable(true);
         motor.getConfigurator().apply(motorConfig);
     }
 
@@ -57,7 +61,7 @@ public class Spindexer extends SubsystemBase {
                 break;
 
             case ON:
-                requestPercent(-1);
+                requestPercent(-0.53); //before -1.00
                 break;
 
             case UNJAM:

@@ -4,6 +4,8 @@
 
 package frc.robot.subsystems;
 
+import org.littletonrobotics.junction.Logger;
+
 import com.ctre.phoenix6.configs.TalonFXConfiguration;
 import com.ctre.phoenix6.controls.MotionMagicVoltage;
 import com.ctre.phoenix6.controls.VoltageOut;
@@ -39,10 +41,16 @@ public class Intake extends SubsystemBase {
     }
 
     private TalonFX pivotMotor, topRollerMotor, bottomRollerMotor;
-
+    double rpmgetter;
+    double RotationsPerSecond;
     private Substate substate;
     private MotionMagicVoltage positionRequest;
     private VoltageOut voltageRequest;
+    double targetRPM = 200;
+    public static final double pivotSupplyCurrentLimit = 40;
+        double pivotStatorCurrentLimit = 60;
+        public static final double rollerSupplyCurrentLimit = 30,
+        rollerStatorCurrentLimit = 50;
 
     public Intake(int pivotMotorID, int topRollerMotorID, int bottomRollerMotorID) {
         pivotMotor = new TalonFX(pivotMotorID);
@@ -64,8 +72,23 @@ public class Intake extends SubsystemBase {
         pivotMotorConfig.Slot0.kP = 10;
         pivotMotorConfig.MotionMagic.MotionMagicCruiseVelocity = 200;
         pivotMotorConfig.MotionMagic.MotionMagicAcceleration = 100;
+        pivotMotorConfig.CurrentLimits
+            .withSupplyCurrentLimit(Constants.Intake.pivotSupplyCurrentLimit)
+            .withSupplyCurrentLimitEnable(true)
+            .withStatorCurrentLimit(Constants.Intake.pivotStatorCurrentLimit)
+            .withStatorCurrentLimitEnable(true);
 
         pivotMotor.getConfigurator().apply(pivotMotorConfig);
+            TalonFXConfiguration rollerMotorConfig = new TalonFXConfiguration();
+        rollerMotorConfig.MotorOutput.NeutralMode = NeutralModeValue.Coast;
+        rollerMotorConfig.CurrentLimits
+            .withSupplyCurrentLimit(Constants.Intake.rollerSupplyCurrentLimit)
+            .withSupplyCurrentLimitEnable(true)
+            .withStatorCurrentLimit(Constants.Intake.rollerStatorCurrentLimit)
+            .withStatorCurrentLimitEnable(true);
+
+        topRollerMotor.getConfigurator().apply(rollerMotorConfig);
+        bottomRollerMotor.getConfigurator().apply(rollerMotorConfig);
     }
 
     public double getPosition() {
@@ -84,11 +107,40 @@ public class Intake extends SubsystemBase {
         topRollerMotor.setControl(voltageRequest.withOutput(percent * 12));
         bottomRollerMotor.setControl(voltageRequest.withOutput(percent * 12));
     }
-    
+    public double[] getAppliedVoltage() {
+    return new double[] {topRollerMotor.getMotorVoltage().getValueAsDouble(), bottomRollerMotor.getMotorVoltage().getValueAsDouble()};
+}
+    /*public void testBench() {
+        double rpmgetter = topRollerMotor.getVelocity().getValueAsDouble();
+        Logger.recordOutput("current RPM intake", rpmgetter);
+        double RotationsPerSecond = rpmgetter / 60;
+        Logger.recordOutput("current RPS intake", RotationsPerSecond);
+        
+    }
+    public void increaseRPM() {
+    targetRPM += 50;
+}
+
+public void decreaseRPM() {
+    targetRPM -= 50;
+}
+
+public void increaseCurrentLimit() {
+    pivotStatorCurrentLimit += 10;
+}
+
+public void decreaseCurrentLimit() {
+    pivotStatorCurrentLimit -= 10;
+}
+
+public double getTargetRPM() {
+    return targetRPM;
+}
+/* */
     public Command setSubstateCmd(Substate substate) {
         return Commands.runOnce(() -> this.substate = substate);
     }
-
+    
     @Override
     public void periodic() {
         switch (substate) {

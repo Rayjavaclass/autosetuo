@@ -18,14 +18,16 @@ public class Vision extends SubsystemBase {
     public Vision() {}
 
     public Optional<Pose2d> getPoseEstimate(String cameraID) {
-        if (LimelightHelpers.getFiducialID(cameraID) == -1) return Optional.empty();
+    if (!LimelightHelpers.getTV(cameraID)) return Optional.empty();
 
-        Pose2d estimate = Utilities.getAlliance() == Alliance.Red ?
-            LimelightHelpers.getBotPose2d_wpiRed(cameraID) :
-            LimelightHelpers.getBotPose2d_wpiBlue(cameraID);
+    Pose2d estimate = Utilities.getAlliance() == Alliance.Red ?
+        LimelightHelpers.getBotPose2d_wpiRed(cameraID) :
+        LimelightHelpers.getBotPose2d_wpiBlue(cameraID);
 
-        return Optional.of(estimate);
-    }
+
+    return Optional.of(estimate);
+}
+
 
     public ArrayList<Optional<Pose2d>> getPoseEstimates() {
         String[] camIDs = {

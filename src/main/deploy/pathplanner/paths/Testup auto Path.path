@@ -85,7 +85,7 @@
       },
       "prevControl": {
         "x": 2.8826385542168658,
-        "y": -0.28144578313253
+        "y": -0.2814457831325302
       },
       "nextControl": null,
       "isLocked": false,
@@ -97,7 +97,7 @@
   "pointTowardsZones": [],
   "eventMarkers": [
     {
-      "name": "Intake",
+      "name": "intaking",
       "waypointRelativePos": 1.0,
       "endWaypointRelativePos": 1.9404466501240498,
       "command": {
@@ -132,7 +132,7 @@
     "rotation": 0.0
   },
   "reversed": false,
-  "folder": null,
+  "folder": "TestingPathAuto",
   "idealStartingState": {
     "velocity": 0,
     "rotation": 0.0

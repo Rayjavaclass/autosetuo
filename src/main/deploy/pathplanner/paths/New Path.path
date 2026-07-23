@@ -3,106 +3,83 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 3.3853132530120478,
-        "y": 3.9912891566265065
+        "x": 8.040518072289156,
+        "y": 1.5544096385542163
       },
       "prevControl": null,
       "nextControl": {
-        "x": 4.38531325301205,
-        "y": 3.9912891566265065
+        "x": 8.040518072289156,
+        "y": 2.079963233415172
       },
       "isLocked": false,
-      "linkedName": null
+      "linkedName": "Starting2"
     },
     {
       "anchor": {
-        "x": 2.871710843373494,
-        "y": 7.346096385542169
+        "x": 8.040518072289156,
+        "y": 3.5432530120481935
       },
       "prevControl": {
-        "x": 2.806144578313253,
-        "y": 6.745072289156626
+        "x": 8.286720010542208,
+        "y": 3.586665056464926
       },
       "nextControl": {
-        "x": 2.9410660497192684,
-        "y": 7.9818524437117695
+        "x": 7.794316134036104,
+        "y": 3.499840967631461
       },
       "isLocked": false,
       "linkedName": null
     },
     {
       "anchor": {
-        "x": 7.909385542168675,
-        "y": 6.493734939759036
+        "x": 3.101192771084338,
+        "y": 2.9859397590361447
       },
       "prevControl": {
-        "x": 7.897562564925909,
-        "y": 7.794262436463381
+        "x": 3.101192771084338,
+        "y": 1.7940175131257305
       },
       "nextControl": {
-        "x": 7.920313253012047,
-        "y": 5.291686746987953
+        "x": 3.101192771084338,
+        "y": 4.708804908210311
       },
       "isLocked": false,
       "linkedName": null
     },
     {
       "anchor": {
-        "x": 7.614337349397591,
-        "y": 4.701590361445783
+        "x": 2.226975903614458,
+        "y": 5.510240963855422
       },
       "prevControl": {
-        "x": 8.663397590361445,
-        "y": 4.373759036144579
-      },
-      "nextControl": {
-        "x": 6.256957368145617,
-        "y": 5.125771605587024
-      },
-      "isLocked": false,
-      "linkedName": null
-    },
-    {
-      "anchor": {
-        "x": 2.871710843373494,
-        "y": 5.094987951807229
-      },
-      "prevControl": {
-        "x": 3.8392948620136105,
-        "y": 5.162298144408281
-      },
-      "nextControl": {
-        "x": 1.6150240963855427,
-        "y": 5.007566265060241
-      },
-      "isLocked": false,
-      "linkedName": null
-    },
-    {
-      "anchor": {
-        "x": 2.041204819277109,
-        "y": 2.505120481927711
-      },
-      "prevControl": {
-        "x": 2.0084216867469884,
-        "y": 4.6250963855421725
+        "x": 2.1395542168674697,
+        "y": 4.43932530120482
       },
       "nextControl": null,
       "isLocked": false,
       "linkedName": null
     }
   ],
-  "rotationTargets": [],
-  "constraintZones": [],
-  "pointTowardsZones": [],
-  "eventMarkers": [
+  "rotationTargets": [
     {
-      "name": "Intake",
-      "waypointRelativePos": 2.0099255583126476,
-      "endWaypointRelativePos": null,
-      "command": null
+      "waypointRelativePos": 0.8788381742738602,
+      "rotationDegrees": 180.0
     }
   ],
+  "constraintZones": [],
+  "pointTowardsZones": [
+    {
+      "fieldPosition": {
+        "x": 0.4,
+        "y": 5.5
+      },
+      "rotationOffset": 0.0,
+      "minWaypointRelativePos": 0.25,
+      "maxWaypointRelativePos": 0.75,
+      "name": "Point Towards Zone"
+    }
+  ],
+  "eventMarkers": [],
   "globalConstraints": {
     "maxVelocity": 3.0,
     "maxAcceleration": 3.0,

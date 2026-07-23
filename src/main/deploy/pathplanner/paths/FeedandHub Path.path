@@ -78,7 +78,7 @@
     "rotation": 0.0
   },
   "reversed": false,
-  "folder": null,
+  "folder": "PinnicalesBlueLeft",
   "idealStartingState": {
     "velocity": 0.0,
     "rotation": 0.0

@@ -44,6 +44,7 @@ public class Drivetrain extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder> imp
     public enum Substate {
         DRIVE,
         SNAKE,
+        TRUEIDLE,
         AIM,
         TRENCH_AND_BUMP
     }
@@ -151,6 +152,9 @@ public class Drivetrain extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder> imp
     public Translation2d getDisplacement() {
         return getEstimatedPose().getTranslation();
     }
+      public Command stopCmd() {
+        return runOnce(() -> requestSpeeds(new ChassisSpeeds()));
+    }
 
     public Translation2d getVelocity() {
         ChassisSpeeds fieldSpeeds = ChassisSpeeds.fromRobotRelativeSpeeds(getSpeeds(), getHeading());
@@ -218,7 +222,9 @@ public class Drivetrain extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder> imp
                 targetHeading = (pose.getY() < Constants.Field.bumpLeftY && pose.getY() > Constants.Field.bumpRightY) ? new Rotation2d(45) : Rotation2d.kZero;
                 requestHeadingPID(targetHeading);
                 break;
-
+            case TRUEIDLE:
+                requestSpeeds(new ChassisSpeeds(0, 0, 0));
+                break;
             default:
                 break;
         }

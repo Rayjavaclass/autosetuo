@@ -21,7 +21,7 @@ public class StateMachine {
         SHOOT,
         SHOOT_AND_INTAKE,
         TRENCH,
-        UNJAM
+        UNJAM, TRUEIDLE
     }
 
     private record Transition(State startState, State endState) {}
@@ -121,5 +121,8 @@ public class StateMachine {
             Commands.waitUntil(() -> activeState == requestedState),
             Commands.runOnce(() -> requestedState = state)
         );
+    }
+     public Command waitForState(State state) {
+        return Commands.waitUntil(() -> activeState == state && activeState == requestedState);
     }
 }

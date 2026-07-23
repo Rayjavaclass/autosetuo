@@ -10,17 +10,21 @@ import org.littletonrobotics.junction.networktables.NT4Publisher;
 
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.CommandScheduler;
+import frc.robot.subsystems.Intake;
 
 public class Robot extends LoggedRobot {
     private RobotContainer container;
     private Command autonomousCommand;
+    private Intake intake;
+    private double rpmgetter;
+    private double targetRPM;
+    private double RotationsPerSecond;
 
     public Robot() {
         Logger.recordMetadata("ProjectName", "2854-Comp2026");
-
         Logger.addDataReceiver(new NT4Publisher());
         Logger.start();
-
+        
         container = new RobotContainer();
     }
 
@@ -28,6 +32,9 @@ public class Robot extends LoggedRobot {
     public void robotPeriodic() {
         CommandScheduler.getInstance().run();
         container.periodic();
+        //Logger.recordOutput("Intake current state", intake.getAppliedVoltage());
+        //Logger.recordOutput("current RPM intake", rpmgetter);
+        //Logger.recordOutput("current RPS intake", RotationsPerSecond);
     }
 
     @Override
@@ -35,7 +42,7 @@ public class Robot extends LoggedRobot {
         autonomousCommand = container.getAutonomousCommand();
 
         if (autonomousCommand != null) {
-            autonomousCommand.schedule();
+            CommandScheduler.getInstance().schedule(autonomousCommand);
             Logger.recordOutput("Autonomous/Command", autonomousCommand.getName());
         }
     }

@@ -33,11 +33,17 @@
           "data": {
             "waitTime": 5.0
           }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "IDLE"
+          }
         }
       ]
     }
   },
-  "resetOdom": true,
+  "resetOdom": false,
   "folder": null,
   "choreoAuto": false
 }
