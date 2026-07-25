@@ -14,6 +14,7 @@ import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 
 import edu.wpi.first.math.MathUtil;
+import edu.wpi.first.wpilibj.Timer;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -25,6 +26,7 @@ public class Intake extends SubsystemBase {
         OFF,
         ON,
         RAMP,
+        OSCILLATE,
         UNJAM
     }
 
@@ -47,11 +49,12 @@ public class Intake extends SubsystemBase {
     private MotionMagicVoltage positionRequest;
     private VoltageOut voltageRequest;
     private double setpoint;
+    private final Timer oscTimer = new Timer(); // phase clock for OSCILLATE
     double targetRPM = 200;
     public static final double pivotSupplyCurrentLimit = 40;
-    public static final double pivotStatorCurrentLimit = 60;
+    public static final double pivotStatorCurrentLimit = 70;
     public static final double rollerSupplyCurrentLimit = 30;
-    public static final double rollerStatorCurrentLimit = 50;
+    public static final double rollerStatorCurrentLimit = 60;
 
     public Intake(int pivotMotorID, int topRollerMotorID, int bottomRollerMotorID) {
         pivotMotor = new TalonFX(pivotMotorID);
@@ -70,9 +73,9 @@ public class Intake extends SubsystemBase {
         pivotMotorConfig.MotorOutput.Inverted = InvertedValue.Clockwise_Positive;
         pivotMotorConfig.MotorOutput.NeutralMode = NeutralModeValue.Brake;
         
-        pivotMotorConfig.Slot0.kP = 10;
+        pivotMotorConfig.Slot0.kP = 20;
         pivotMotorConfig.MotionMagic.MotionMagicCruiseVelocity = 200;
-        pivotMotorConfig.MotionMagic.MotionMagicAcceleration = 100;
+        pivotMotorConfig.MotionMagic.MotionMagicAcceleration = 200;
         pivotMotorConfig.CurrentLimits
             .withSupplyCurrentLimit(Constants.Intake.pivotSupplyCurrentLimit)
             .withSupplyCurrentLimitEnable(true)
@@ -101,8 +104,12 @@ public class Intake extends SubsystemBase {
     }
 
     public void requestPosition(Position position) {
-        setpoint = position.value;
-        pivotMotor.setControl(positionRequest.withPosition(position.value));
+        requestPosition(position.value);
+    }
+
+    public void requestPosition(double value) {
+        setpoint = value;
+        pivotMotor.setControl(positionRequest.withPosition(value));
     }
 
     public void requestPercent(double percent) {
@@ -140,7 +147,10 @@ public double getTargetRPM() {
 }
 /* */
     public Command setSubstateCmd(Substate substate) {
-        return Commands.runOnce(() -> this.substate = substate);
+        return Commands.runOnce(() -> {
+            this.substate = substate;
+            if (substate == Substate.OSCILLATE) oscTimer.restart(); // start sweep at center
+        });
     }
     
     @Override
@@ -165,7 +175,16 @@ public double getTargetRPM() {
                 requestPosition(Position.RAMP);
                 requestPercent(0.5);
                 break;
-                
+
+            case OSCILLATE:
+                // Sweep the pivot up/down around the ramp position to agitate cargo.
+                double phase = 2 * Math.PI * oscTimer.get() / Constants.Intake.oscPeriod;
+                double pos = Constants.Intake.oscCenter
+                    + Constants.Intake.oscAmplitude * Math.sin(phase);
+                requestPosition(pos);
+                requestPercent(Constants.Intake.oscRollerPercent);
+                break;
+
             case UNJAM:
                 requestPosition(Position.DEPLOY);
                 requestPercent(-1);

@@ -238,6 +238,15 @@ public class Constants {
         public static final double pivotSupplyCurrentLimit = 40, pivotStatorCurrentLimit = 60;
         public static final double rollerSupplyCurrentLimit = 30, rollerStatorCurrentLimit = 50;
         public static final double tolerance = 0.2;
+
+        // --- Pivot oscillation while shooting (agitates cargo toward the feeder) ---
+        // Sweeps the pivot as center +/- amplitude following a sine wave.
+        // NOTE: peak accel is amplitude*(2*pi/period)^2; keep it under the pivot's
+        // MotionMagicAcceleration (100) or the motion controller clips the sweep.
+        public static final double oscCenter = 7.0;      // rotations (around RAMP)
+        public static final double oscAmplitude = 2.5;   // rotations peak
+        public static final double oscPeriod = 1.3;      // seconds per full up-down cycle
+        public static final double oscRollerPercent = 0.5;
     }
     
     public static class Climber {

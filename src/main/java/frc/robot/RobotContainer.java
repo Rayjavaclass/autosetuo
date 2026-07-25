@@ -11,7 +11,6 @@ import org.littletonrobotics.junction.Logger;
 import com.fasterxml.jackson.databind.util.Named;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.auto.NamedCommands;
-import com.pathplanner.lib.commands.PathPlannerAuto;
 import com.pathplanner.lib.events.EventTrigger;
 import com.pathplanner.lib.events.PointTowardsZoneTrigger;
 
@@ -44,6 +43,8 @@ public class RobotContainer {
     private Spindexer spindexer;
     private Intake intake;
 
+    private SendableChooser<Command> autoChooser;
+
 
 
     public RobotContainer() {
@@ -74,9 +75,22 @@ public class RobotContainer {
             fsm.requestStateCmd(State.IDLE),
             Commands.waitUntil(() -> fsm.getState() == State.IDLE)
         ));
+        NamedCommands.registerCommand("Shoot-10", Commands.sequence(
+            fsm.requestStateCmd(State.SHOOT),
+            Commands.waitSeconds(5),
+            fsm.requestStateCmd(State.IDLE),
+            Commands.waitUntil(() -> fsm.getState() == State.IDLE)
+        ));
         
         configureFSM();
         configureBindings();
+
+        // Build the chooser after NamedCommands are registered and AutoBuilder is
+        // configured (done in the Drivetrain constructor). buildAutoChooser() loads
+        // and constructs every auto in deploy/pathplanner/autos now, at startup, so
+        // the selected auto is ready instantly when auto begins.
+        autoChooser = AutoBuilder.buildAutoChooser("1 Pass Auto");
+        SmartDashboard.putData("Auto Chooser", autoChooser);
     }
     /**
      * Reschedules the state-machine master loop. Call this after
@@ -88,10 +102,8 @@ public class RobotContainer {
     }
 
     public Command getAutonomousCommand() {
-        // This method loads the auto when it is called, however, it is recommended
-        // to first load your paths/autos when code starts, then return the
-        // pre-loaded auto/path
-        return new PathPlannerAuto("1 Pass Auto");
+        // Preloaded at startup by buildAutoChooser(); just return the driver's pick.
+        return autoChooser.getSelected();
     }
 
 
@@ -129,7 +141,7 @@ public class RobotContainer {
             State.SHOOT,
             () -> Commands.sequence(
                // drivetrain.setSubstateCmd(Drivetrain.Substate.AIM),
-                intake.setSubstateCmd(Intake.Substate.RAMP),
+                intake.setSubstateCmd(Intake.Substate.OSCILLATE),
 
                 shooter.setSubstateCmd(Shooter.Substate.REV),
                 transfer.setSubstateCmd(Transfer.Substate.UNJAM),
@@ -181,7 +193,7 @@ public class RobotContainer {
         
 
         fsm.addTransition(State.SHOOT, State.SHOOT_AND_INTAKE, () -> intake.setSubstateCmd(Intake.Substate.ON));
-        fsm.addTransition(State.SHOOT_AND_INTAKE, State.SHOOT, () -> intake.setSubstateCmd(Intake.Substate.RAMP));
+        fsm.addTransition(State.SHOOT_AND_INTAKE, State.SHOOT, () -> intake.setSubstateCmd(Intake.Substate.OSCILLATE));
 
         fsm.configureState(
             State.TRENCH,
