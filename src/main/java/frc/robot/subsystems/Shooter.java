@@ -11,6 +11,8 @@ import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.InvertedValue;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 
+import org.littletonrobotics.junction.Logger;
+
 import edu.wpi.first.math.geometry.Rotation2d;
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
@@ -31,6 +33,10 @@ public class Shooter extends SubsystemBase {
     private Substate substate;
     private VelocityVoltage velocityRequest;
     private PositionVoltage positionRequest;
+
+    // Last commanded setpoints, cached for logging (target vs. measured).
+    private double targetRPS;
+    private Rotation2d targetAngle = Rotation2d.kZero;
 
     public Shooter(int leftFlywheelMotorID, int rightFlywheelMotorID, int hoodMotorID) {
         leftFlywheelMotor = new TalonFX(leftFlywheelMotorID);
@@ -87,11 +93,13 @@ public class Shooter extends SubsystemBase {
     }
 
     public void requestRPS(double rps) {
+        targetRPS = rps;
         leftFlywheelMotor.setControl(velocityRequest.withVelocity(rps));
         rightFlywheelMotor.setControl(velocityRequest.withVelocity(-rps));
     }
 
     public void requestAngle(Rotation2d angle) {
+        targetAngle = angle;
         hoodMotor.setControl(positionRequest.withPosition(angleToPosition(angle)));
     }
     
@@ -122,5 +130,13 @@ public class Shooter extends SubsystemBase {
             default:
                 break;
         }
+
+        Logger.recordOutput("Shooter/Substate", substate.toString());
+        Logger.recordOutput("Shooter/TargetRPS", targetRPS);
+        Logger.recordOutput("Shooter/LeftFlywheelRPS", leftFlywheelMotor.getVelocity().getValueAsDouble());
+        Logger.recordOutput("Shooter/RightFlywheelRPS", rightFlywheelMotor.getVelocity().getValueAsDouble());
+        Logger.recordOutput("Shooter/TargetHoodAngleDeg", targetAngle.getDegrees());
+        Logger.recordOutput("Shooter/HoodAngleDeg", getAngle().getDegrees());
+        Logger.recordOutput("Shooter/HoodPosition", getPosition());
     }
 }

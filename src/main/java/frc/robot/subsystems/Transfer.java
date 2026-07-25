@@ -9,6 +9,8 @@ import com.ctre.phoenix6.controls.VoltageOut;
 import com.ctre.phoenix6.hardware.TalonFX;
 import com.ctre.phoenix6.signals.NeutralModeValue;
 
+import org.littletonrobotics.junction.Logger;
+
 import edu.wpi.first.wpilibj2.command.Command;
 import edu.wpi.first.wpilibj2.command.Commands;
 import edu.wpi.first.wpilibj2.command.SubsystemBase;
@@ -24,6 +26,9 @@ public class Transfer extends SubsystemBase {
 
     private Substate substate;
     private VoltageOut voltageRequest;
+
+    // Last commanded percent, cached for logging.
+    private double targetPercent;
 
     public Transfer(int motorID) {
         motor = new TalonFX(motorID);
@@ -46,6 +51,7 @@ public class Transfer extends SubsystemBase {
     }
 
     public void requestPercent(double percent) {
+        targetPercent = percent;
         motor.setControl(voltageRequest.withOutput(percent * 12));
     }
 
@@ -71,5 +77,10 @@ public class Transfer extends SubsystemBase {
             default:
                 break;
         }
+
+        Logger.recordOutput("Transfer/Substate", substate.toString());
+        Logger.recordOutput("Transfer/TargetPercent", targetPercent);
+        Logger.recordOutput("Transfer/AppliedVoltage", motor.getMotorVoltage().getValueAsDouble());
+        Logger.recordOutput("Transfer/Velocity", motor.getVelocity().getValueAsDouble());
     }
 }
