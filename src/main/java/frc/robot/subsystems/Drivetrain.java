@@ -32,6 +32,7 @@ import edu.wpi.first.math.kinematics.ChassisSpeeds;
 import edu.wpi.first.wpilibj.DriverStation;
 import edu.wpi.first.wpilibj.Notifier;
 import edu.wpi.first.wpilibj.RobotController;
+import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.smartdashboard.Field2d;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -60,6 +61,11 @@ public class Drivetrain extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder> imp
 
     private Notifier simNotifier = null;
     private double lastSimTime;
+
+    // Field-centric "forward" for each alliance. Blue faces +X; red is rotated 180.
+    private static final Rotation2d kBluePerspective = Rotation2d.kZero;
+    private static final Rotation2d kRedPerspective = Rotation2d.k180deg;
+    private boolean hasAppliedOperatorPerspective = false;
 
     public Drivetrain(SwerveDrivetrainConstants drivetrainConfig, double odomFrequency, SwerveModuleConstants<?, ?, ?>... moduleConfigs) {
         super(TalonFX::new, TalonFX::new, CANcoder::new, drivetrainConfig, odomFrequency, moduleConfigs);
@@ -101,10 +107,7 @@ public class Drivetrain extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder> imp
                     new PIDConstants(5, 0, 0)
                 ),
                 RobotConfig.fromGUISettings(),
-                () -> {
-                    var alliance = DriverStation.getAlliance();
-                    return false;
-                },
+                () -> DriverStation.getAlliance().orElse(Alliance.Blue) == Alliance.Red,
                 this
             );
             System.out.println("[Drivetrain] AutoBuilder configured successfully.");
@@ -212,6 +215,15 @@ public class Drivetrain extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder> imp
 
     @Override
     public void periodic() {
+        // Apply the alliance-based field-centric perspective. Re-checked while disabled
+        // so it picks up the alliance once the DS/FMS reports it, then locked in.
+        if (!hasAppliedOperatorPerspective || DriverStation.isDisabled()) {
+            DriverStation.getAlliance().ifPresent(alliance -> {
+                setOperatorPerspectiveForward(alliance == Alliance.Red ? kRedPerspective : kBluePerspective);
+                hasAppliedOperatorPerspective = true;
+            });
+        }
+
         Rotation2d targetHeading;
 
         switch (substate) {
