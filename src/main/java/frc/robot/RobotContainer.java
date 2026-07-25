@@ -15,6 +15,8 @@ import com.pathplanner.lib.commands.PathPlannerAuto;
 import com.pathplanner.lib.events.EventTrigger;
 import com.pathplanner.lib.events.PointTowardsZoneTrigger;
 
+import edu.wpi.first.wpilibj.DriverStation;
+import edu.wpi.first.wpilibj.DriverStation.Alliance;
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -89,7 +91,7 @@ public class RobotContainer {
         // This method loads the auto when it is called, however, it is recommended
         // to first load your paths/autos when code starts, then return the
         // pre-loaded auto/path
-        return new PathPlannerAuto("oneswipeleftreturn Auto");
+        return new PathPlannerAuto("1 Pass Auto");
     }
 
 
@@ -254,6 +256,42 @@ public class RobotContainer {
         controller.rightTrigger()
             .onTrue(fsm.requestStateCmd(State.INTAKE_AND_SNAKE))
             .onFalse(fsm.requestStateCmd(State.IDLE));
+    }
+
+    /**
+     * Returns whether the hub is currently active for our alliance. Mirrors the WPILib game data
+     * spec: game data char = alliance whose hub goes inactive first (active in Shifts 2 & 4).
+     */
+    public static boolean isHubActive(double matchTime) {
+        var alliance = DriverStation.getAlliance();
+        if (alliance.isEmpty()) return false;
+        if (DriverStation.isAutonomousEnabled()) return true;
+        if (!DriverStation.isTeleopEnabled()) return false;
+
+        String gameData = DriverStation.getGameSpecificMessage();
+        if (gameData.isEmpty()) return true; // data not yet received; assume active
+
+        boolean redInactiveFirst =
+            switch (gameData.charAt(0)) {
+            case 'R' -> true;
+            case 'B' -> false;
+            default -> {
+                yield true;
+            } // invalid data; assume active
+            };
+
+        // Named alliance (goes inactive first) is active in Shifts 2 & 4.
+        // shift1ActiveForUs = true  → our hub is on in Shifts 1 & 3
+        // shift1ActiveForUs = false → our hub is on in Shifts 2 & 4
+        boolean shift1ActiveForUs =
+            alliance.get() == Alliance.Red ? !redInactiveFirst : redInactiveFirst;
+
+        if (matchTime > 130) return true;
+        if (matchTime > 105) return shift1ActiveForUs;
+        if (matchTime > 80) return !shift1ActiveForUs;
+        if (matchTime > 55) return shift1ActiveForUs;
+        if (matchTime > 30) return !shift1ActiveForUs;
+        return true; // end game
     }
 
     public void periodic() {
