@@ -62,10 +62,14 @@ public class ShotCalculator {
         hoodAngleLUT = new InterpolatingDoubleTreeMap();
         hoodAngleLUT.put(1.4, 22.0);
         hoodAngleLUT.put(4.4, 35.0);
+        hoodAngleLUT.put(5.6, 43.0);
+        hoodAngleLUT.put(15.0, 55.0);
 
         rpsLUT = new InterpolatingDoubleTreeMap();
         rpsLUT.put(1.4, 35.0);
         rpsLUT.put(4.4, 45.0);
+        rpsLUT.put(5.6, 45.0);
+        rpsLUT.put(15.0, 45.0);
 
         rtarget = new Translation2d();
         targetParams = new ShotParameters(Rotation2d.kZero, Rotation2d.kZero, 0);
