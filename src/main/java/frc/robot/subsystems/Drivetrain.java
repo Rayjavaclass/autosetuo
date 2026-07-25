@@ -161,10 +161,17 @@ public class Drivetrain extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder> imp
         return new Translation2d(fieldSpeeds.vxMetersPerSecond, fieldSpeeds.vyMetersPerSecond);
     }
 
-    public void addVisionMeasurements(ArrayList<Optional<Pose2d>> estimates) {
-        for (Optional<Pose2d> estimate : estimates) {
-            if (estimate.isPresent()) {
-                addVisionMeasurement(estimate.get(), Utils.getCurrentTimeSeconds());
+    public void addVisionMeasurements(ArrayList<Vision.VisionMeasurement> measurements) {
+        for (Vision.VisionMeasurement m : measurements) {
+            // The Limelight timestamp is FPGA time; CTRE odometry runs on the Phoenix
+            // timebase, so convert or the measurement lands in the wrong place in the
+            // sample buffer. This also latency-compensates (timestamp = capture, not now).
+            double timestamp = Utils.fpgaToCurrentTime(m.timestampSeconds());
+            if (m.stdDevs() != null) {
+                addVisionMeasurement(m.pose(), timestamp, m.stdDevs());
+            } else {
+                // Dynamic std devs disabled: CTRE applies its default vision std devs.
+                addVisionMeasurement(m.pose(), timestamp);
             }
         }
     }

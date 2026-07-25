@@ -192,7 +192,23 @@ public class Constants {
     public static class Vision {
         public static final String leftCamID = "limelight-left", rightCamID = "limelight-right";
 
-        public static final double maxAmbiguity = 0;
+        // --- Debug toggles (flip to isolate what each change does) ---
+        // false = skip ambiguity/distance rejection (0-tag/null frames still dropped).
+        public static final boolean enableFiltering = true;
+        // false = don't send std devs; CTRE uses its defaults. Set both false to test
+        // ONLY the timestamp/timebase fix.
+        public static final boolean enableDynamicStdDevs = true;
+
+        // --- MegaTag-1 filtering thresholds ---
+        // Reject a single-tag estimate whose ambiguity is above this (0 = perfect, 1 = coin flip).
+        public static final double maxAmbiguity = 0.2;
+        // Reject single-tag estimates farther than this (meters); far single tags flip/jump.
+        public static final double maxSingleTagDist = 4.0;
+
+        // --- Dynamic standard-deviation baselines (for 1 tag at 1 meter) ---
+        // Scaled up by avgTagDist^2 / tagCount, so far/single-tag reads are trusted less.
+        public static final double linearStdDevBaseline = 0.07;  // meters
+        public static final double angularStdDevBaseline = 0.09; // radians
     }
 
     public static class Shooter {
