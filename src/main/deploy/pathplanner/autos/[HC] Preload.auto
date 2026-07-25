@@ -1,0 +1,25 @@
+{
+  "version": "2025.0",
+  "command": {
+    "type": "sequential",
+    "data": {
+      "commands": [
+        {
+          "type": "path",
+          "data": {
+            "pathName": "HC-SC"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "Shoot-5"
+          }
+        }
+      ]
+    }
+  },
+  "resetOdom": true,
+  "folder": "SunsetShowdown",
+  "choreoAuto": false
+}

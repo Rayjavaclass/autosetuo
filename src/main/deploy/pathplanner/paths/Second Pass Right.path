@@ -9,7 +9,7 @@
       "prevControl": null,
       "nextControl": {
         "x": 2.2340638864241344,
-        "y": 0.050222803904
+        "y": 0.050222803904000024
       },
       "isLocked": false,
       "linkedName": "Shoot Point Right"
@@ -21,7 +21,7 @@
       },
       "prevControl": {
         "x": 3.127432555654482,
-        "y": 0.650435192294
+        "y": 0.6504351922940003
       },
       "nextControl": {
         "x": 7.481304347826088,
@@ -32,16 +32,16 @@
     },
     {
       "anchor": {
-        "x": 6.241925465838509,
-        "y": 3.003807542147
+        "x": 6.354596273291926,
+        "y": 2.9525554569653947
       },
       "prevControl": {
-        "x": 7.537639751552795,
-        "y": 3.897126086957
+        "x": 7.650310559006211,
+        "y": 3.8458740017753947
       },
       "nextControl": {
-        "x": 5.116824764185072,
-        "y": 2.228116996287
+        "x": 5.2294955716384885,
+        "y": 2.1768649111053944
       },
       "isLocked": false,
       "linkedName": null
@@ -52,8 +52,8 @@
         "y": 1.949530700976
       },
       "prevControl": {
-        "x": 3.0710470275066544,
-        "y": 2.746274267968
+        "x": 3.062999112688553,
+        "y": 2.7513575865128654
       },
       "nextControl": null,
       "isLocked": false,
@@ -63,11 +63,11 @@
   "rotationTargets": [
     {
       "waypointRelativePos": 0.5251989389920431,
-      "rotationDegrees": 0
+      "rotationDegrees": 0.0
     },
     {
       "waypointRelativePos": 0.8872679045092831,
-      "rotationDegrees": 0
+      "rotationDegrees": 0.0
     },
     {
       "waypointRelativePos": 1.2851458885941673,
@@ -75,11 +75,11 @@
     },
     {
       "waypointRelativePos": 2.208222811671087,
-      "rotationDegrees": 178.284053113686
+      "rotationDegrees": 178.80913625672233
     },
     {
       "waypointRelativePos": 2.6458885941644574,
-      "rotationDegrees": -179.060094331383
+      "rotationDegrees": 179.28587012629936
     }
   ],
   "constraintZones": [

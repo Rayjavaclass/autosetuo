@@ -1,0 +1,93 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 7.8067038690476185,
+        "y": 3.4672991071428574
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 6.119497547498725,
+        "y": 2.9972202549386235
+      },
+      "isLocked": false,
+      "linkedName": "MR"
+    },
+    {
+      "anchor": {
+        "x": 4.674561011904761,
+        "y": 2.4363020833333335
+      },
+      "prevControl": {
+        "x": 4.979644752107224,
+        "y": 2.448653720022713
+      },
+      "nextControl": {
+        "x": 3.7363236759676695,
+        "y": 2.398316556165561
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 2.4755357142857144,
+        "y": 2.2731696428571433
+      },
+      "prevControl": {
+        "x": 2.226341769364414,
+        "y": 2.2531102855753153
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": null
+    }
+  ],
+  "rotationTargets": [
+    {
+      "waypointRelativePos": 0.6801801801801819,
+      "rotationDegrees": 45
+    },
+    {
+      "waypointRelativePos": 1.2702702702702753,
+      "rotationDegrees": 45
+    }
+  ],
+  "constraintZones": [
+    {
+      "name": "Constraints Zone",
+      "minWaypointRelativePos": 0.5872483221476513,
+      "maxWaypointRelativePos": 1.4798657718120796,
+      "constraints": {
+        "maxVelocity": 1.5,
+        "maxAcceleration": 3,
+        "maxAngularVelocity": 540,
+        "maxAngularAcceleration": 720,
+        "nominalVoltage": 12,
+        "unlimited": false
+      }
+    }
+  ],
+  "pointTowardsZones": [],
+  "eventMarkers": [],
+  "globalConstraints": {
+    "maxVelocity": 3,
+    "maxAcceleration": 3,
+    "maxAngularVelocity": 540,
+    "maxAngularAcceleration": 720,
+    "nominalVoltage": 12,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": -143.2001460594988
+  },
+  "reversed": false,
+  "folder": "SunsetShowdown",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": 90
+  },
+  "useDefaultConstraints": true
+}

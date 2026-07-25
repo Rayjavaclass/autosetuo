@@ -1,0 +1,54 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 3.5717857142857135,
+        "y": 4.035
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 3.9632924764764983,
+        "y": 4.031260359298153
+      },
+      "isLocked": false,
+      "linkedName": "HC-Reverse"
+    },
+    {
+      "anchor": {
+        "x": 2.0122395833333333,
+        "y": 4.035
+      },
+      "prevControl": {
+        "x": 1.548615489932419,
+        "y": 4.036032241039078
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": null
+    }
+  ],
+  "rotationTargets": [],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [],
+  "globalConstraints": {
+    "maxVelocity": 3,
+    "maxAcceleration": 3,
+    "maxAngularVelocity": 540,
+    "maxAngularAcceleration": 720,
+    "nominalVoltage": 12,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": 180
+  },
+  "reversed": false,
+  "folder": "SunsetShowdown",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": 180
+  },
+  "useDefaultConstraints": true
+}

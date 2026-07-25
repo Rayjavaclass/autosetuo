@@ -69,6 +69,7 @@ public class RobotContainer {
         );
         
         NamedCommands.registerCommand("Intake", fsm.requestStateCmd(State.INTAKE));
+        NamedCommands.registerCommand("Idle", fsm.requestStateCmd(State.IDLE));
         NamedCommands.registerCommand("Shoot-5", Commands.sequence(
             fsm.requestStateCmd(State.SHOOT),
             Commands.waitSeconds(5),
@@ -107,9 +108,7 @@ public class RobotContainer {
     }
 
 
-    private void configureFSM() {
-      
-        
+    private void configureFSM() { 
         fsm.configureState(
             State.STOW,
             () -> intake.setSubstateCmd(Intake.Substate.STOW),

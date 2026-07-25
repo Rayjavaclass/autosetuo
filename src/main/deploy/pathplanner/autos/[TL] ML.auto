@@ -1,0 +1,43 @@
+{
+  "version": "2025.0",
+  "command": {
+    "type": "sequential",
+    "data": {
+      "commands": [
+        {
+          "type": "named",
+          "data": {
+            "name": "Intake"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "TL-ML"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "Idle"
+          }
+        },
+        {
+          "type": "path",
+          "data": {
+            "pathName": "ML-SL"
+          }
+        },
+        {
+          "type": "named",
+          "data": {
+            "name": "Shoot-5"
+          }
+        }
+      ]
+    }
+  },
+  "resetOdom": true,
+  "folder": "SunsetShowdown",
+  "choreoAuto": false
+}
