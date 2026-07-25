@@ -3,12 +3,12 @@
   "waypoints": [
     {
       "anchor": {
-        "x": 3.42473555736371,
+        "x": 3.2323253012048188,
         "y": 3.892282343368593
       },
       "prevControl": null,
       "nextControl": {
-        "x": 4.424735557363711,
+        "x": 2.6013253012048185,
         "y": 3.892282343368593
       },
       "isLocked": false,
@@ -16,16 +16,16 @@
     },
     {
       "anchor": {
-        "x": 1.3838730675345807,
+        "x": 1.7680120481927712,
         "y": 3.892282343368593
       },
       "prevControl": {
-        "x": 0.3838730675345807,
+        "x": 0.7680120481927712,
         "y": 3.892282343368593
       },
       "nextControl": null,
       "isLocked": false,
-      "linkedName": null
+      "linkedName": "endofpath1"
     }
   ],
   "rotationTargets": [],

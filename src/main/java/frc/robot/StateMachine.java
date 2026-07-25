@@ -21,7 +21,7 @@ public class StateMachine {
         SHOOT,
         SHOOT_AND_INTAKE,
         TRENCH,
-        UNJAM, TRUEIDLE
+        UNJAM, fullstop
     }
 
     private record Transition(State startState, State endState) {}

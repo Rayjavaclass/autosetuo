@@ -39,6 +39,7 @@ public class Robot extends LoggedRobot {
 
     @Override
     public void autonomousInit() {
+        CommandScheduler.getInstance().cancelAll();
         autonomousCommand = container.getAutonomousCommand();
 
         if (autonomousCommand != null) {

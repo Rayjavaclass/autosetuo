@@ -103,7 +103,7 @@ public class Drivetrain extends SwerveDrivetrain<TalonFX, TalonFX, CANcoder> imp
                 RobotConfig.fromGUISettings(),
                 () -> {
                     var alliance = DriverStation.getAlliance();
-                    return alliance.isPresent() && alliance.get() == DriverStation.Alliance.Red;
+                    return false;
                 },
                 this
             );

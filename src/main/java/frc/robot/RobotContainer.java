@@ -8,17 +8,13 @@ import java.util.Set;
 
 import org.littletonrobotics.junction.Logger;
 
+import com.fasterxml.jackson.databind.util.Named;
 import com.pathplanner.lib.auto.AutoBuilder;
 import com.pathplanner.lib.auto.NamedCommands;
-import edu.wpi.first.wpilibj2.command.Command;
+import com.pathplanner.lib.commands.PathPlannerAuto;
 import com.pathplanner.lib.events.EventTrigger;
 import com.pathplanner.lib.events.PointTowardsZoneTrigger;
-import com.pathplanner.lib.path.PathPlannerPath;
-import java.util.List;
-import frc.robot.auto.AutoRoutines;
-import edu.wpi.first.wpilibj2.command.Commands;
-import java.util.Optional;
-import edu.wpi.first.math.geometry.Pose2d;
+
 import edu.wpi.first.wpilibj.smartdashboard.SendableChooser;
 import edu.wpi.first.wpilibj.smartdashboard.SmartDashboard;
 import edu.wpi.first.wpilibj2.command.Command;
@@ -37,8 +33,7 @@ import frc.robot.subsystems.Drivetrain.Substate;
 public class RobotContainer {
     private StateMachine fsm;
     private CommandXboxController controller;
-    private final SendableChooser<Command> autoChooser;
-    private AutoRoutines autoRoutines;
+
     private Drivetrain drivetrain;
     private Vision vision;
 
@@ -60,6 +55,7 @@ public class RobotContainer {
         );
         vision = new Vision();
         intake = new Intake(Constants.Intake.pivotMotorID, Constants.Intake.topRollerMotorID, Constants.Intake.bottomRollerMotorID);
+
         shooter = new Shooter(Constants.Shooter.leftFlywheelMotorID, Constants.Shooter.rightFlywheelMotorID, Constants.Shooter.hoodMotorID);
         transfer = new Transfer(Constants.Transfer.motorID);
         spindexer = new Spindexer(Constants.Spindexer.motorID);
@@ -68,13 +64,13 @@ public class RobotContainer {
             drivetrain::getEstimatedPose,
             drivetrain::getVelocity
         );
-        
-        NamedCommands.registerCommand("intaking", fsm.requestStateCmd(State.INTAKE));
+        NamedCommands.registerCommand("Intake", fsm.requestStateCmd(State.INTAKE));
         NamedCommands.registerCommand("shooting", fsm.requestStateCmd(State.SHOOT));        
         NamedCommands.registerCommand("Driving", fsm.requestStateCmd(State.INTAKE_AND_SNAKE));
-        NamedCommands.registerCommand("IDLE", fsm.requestStateCmd(State.IDLE));
+        NamedCommands.registerCommand("Aiming", drivetrain.setSubstateCmd(Substate.AIM));
         NamedCommands.registerCommand("Brake", Commands.runOnce(drivetrain::seedFieldCentric)); // or a dedicated brake command if you have one
         NamedCommands.registerCommand("SetStateIntake", fsm.requestStateCmd(State.INTAKE));
+        NamedCommands.registerCommand("full stop", fsm.requestStateCmd(State.IDLE));
         NamedCommands.registerCommand("SetStateShoot", fsm.requestStateCmd(State.SHOOT));
         NamedCommands.registerCommand("RequestIntake", fsm.requestStateCmd(State.INTAKE));
         NamedCommands.registerCommand("RequestShoot", fsm.requestStateCmd(State.SHOOT));
@@ -87,25 +83,10 @@ public class RobotContainer {
         new EventTrigger("shooting")
             .onTrue(fsm.requestStateCmd(State.SHOOT_AND_INTAKE))
             .onFalse(fsm.requestStateCmd(State.IDLE));
-
-        new EventTrigger("intaking2")
-            .onTrue(fsm.requestStateCmd(State.INTAKE))
-            .onFalse(fsm.requestStateCmd(State.STOW));
-
-        new EventTrigger("WAIT")
-            .onTrue(Commands.waitSeconds(5))
-            .onFalse(Commands.none());
-        new EventTrigger("IDLE")
-            .onTrue(fsm.requestStateCmd(State.IDLE))
-            .onFalse(fsm.requestStateCmd(State.STOW));
-
         configureFSM();
         configureBindings();
-        autoRoutines = new AutoRoutines(fsm, drivetrain);
-        autoChooser = autoRoutines.buildAutoChooser();
-        SmartDashboard.putData("Auto Chooser", autoChooser);
-
         
+
         
         boolean isCompetition = true;
 
@@ -114,32 +95,18 @@ public class RobotContainer {
     // competition as defined by the programmer
 
 
-    SmartDashboard.putData("Auto Chooser", autoChooser);
-
         
     }
     public Command getAutonomousCommand() {
     // This method loads the auto when it is called, however, it is recommended
     // to first load your paths/autos when code starts, then return the
     // pre-loaded auto/path
-    return autoChooser.getSelected();
-
+    return new PathPlannerAuto("oneswipeleftreturn Auto");
   }
-    
+
 
     private void configureFSM() {
-        fsm.configureState(
-            State.IDLE,
-            () -> Commands.sequence(
-                drivetrain.setSubstateCmd(Drivetrain.Substate.DRIVE),
-                shooter.setSubstateCmd(Shooter.Substate.IDLE),
-                transfer.setSubstateCmd(Transfer.Substate.OFF),
-                spindexer.setSubstateCmd(Spindexer.Substate.OFF),
-                intake.setSubstateCmd(Intake.Substate.OFF)
-            ),
-            Commands::none,
-            Commands::none
-        );
+      
         
         fsm.configureState(
             State.STOW,
@@ -147,14 +114,7 @@ public class RobotContainer {
             Commands::none,
             () -> intake.setSubstateCmd(Intake.Substate.OFF)
         );
-
-        fsm.configureState(
-            State.TRUEIDLE,
-            () -> drivetrain.setSubstateCmd(Drivetrain.Substate.TRUEIDLE),
-            Commands::none,
-            () -> drivetrain.setSubstateCmd(Drivetrain.Substate.DRIVE)
-        );
-
+        
         fsm.configureState(
             State.INTAKE,
             () -> intake.setSubstateCmd(Intake.Substate.ON),
@@ -178,7 +138,7 @@ public class RobotContainer {
         fsm.configureState(
             State.SHOOT,
             () -> Commands.sequence(
-                drivetrain.setSubstateCmd(Drivetrain.Substate.AIM),
+               // drivetrain.setSubstateCmd(Drivetrain.Substate.AIM),
                 intake.setSubstateCmd(Intake.Substate.RAMP),
 
                 shooter.setSubstateCmd(Shooter.Substate.REV),
@@ -239,7 +199,7 @@ public class RobotContainer {
             Commands::none,
             () -> drivetrain.setSubstateCmd(Substate.DRIVE)
         );
-
+        
         fsm.configureState(
             State.UNJAM,
             () -> Commands.sequence(
@@ -279,7 +239,10 @@ public class RobotContainer {
                     () -> fsm.getState() != State.STOW
                 )
             );
-        
+
+        controller.b()
+            .onTrue(fsm.requestStateCmd(State.UNJAM))
+            .onFalse(fsm.requestStateCmd(State.IDLE));
 
         controller.y()
             .onTrue(fsm.requestStateCmd(State.TRENCH))
