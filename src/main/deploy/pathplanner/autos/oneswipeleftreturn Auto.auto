@@ -31,13 +31,7 @@
         {
           "type": "named",
           "data": {
-            "name": "shooting"
-          }
-        },
-        {
-          "type": "wait",
-          "data": {
-            "waitTime": 5.0
+            "name": "Shoot-5"
           }
         },
         {

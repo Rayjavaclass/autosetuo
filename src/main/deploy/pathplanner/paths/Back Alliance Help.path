@@ -1,0 +1,54 @@
+{
+  "version": "2025.0",
+  "waypoints": [
+    {
+      "anchor": {
+        "x": 1.904099378881987,
+        "y": 4.071215616681455
+      },
+      "prevControl": null,
+      "nextControl": {
+        "x": 2.48354924578527,
+        "y": 4.022928127772848
+      },
+      "isLocked": false,
+      "linkedName": null
+    },
+    {
+      "anchor": {
+        "x": 3.4251552795031053,
+        "y": 4.071215616681455
+      },
+      "prevControl": {
+        "x": 3.6703004484258357,
+        "y": 4.120244650465999
+      },
+      "nextControl": null,
+      "isLocked": false,
+      "linkedName": null
+    }
+  ],
+  "rotationTargets": [],
+  "constraintZones": [],
+  "pointTowardsZones": [],
+  "eventMarkers": [],
+  "globalConstraints": {
+    "maxVelocity": 3.0,
+    "maxAcceleration": 3.0,
+    "maxAngularVelocity": 540.0,
+    "maxAngularAcceleration": 720.0,
+    "nominalVoltage": 12.0,
+    "unlimited": false
+  },
+  "goalEndState": {
+    "velocity": 0,
+    "rotation": 179.56813670557509
+  },
+  "reversed": false,
+  "folder": "Ryan Paths",
+  "idealStartingState": {
+    "velocity": 0,
+    "rotation": -179.12422475643947
+  },
+  "useDefaultConstraints": true
+}
