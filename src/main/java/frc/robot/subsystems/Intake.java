@@ -50,7 +50,7 @@ public class Intake extends SubsystemBase {
     double targetRPM = 200;
     public static final double pivotSupplyCurrentLimit = 40;
     public static final double pivotStatorCurrentLimit = 60;
-    public static final double rollerSupplyCurrentLimit = 30,
+    public static final double rollerSupplyCurrentLimit = 30;
     public static final double rollerStatorCurrentLimit = 50;
 
     public Intake(int pivotMotorID, int topRollerMotorID, int bottomRollerMotorID) {
