@@ -68,6 +68,10 @@ public class StateMachine {
         return activeState;
     }
 
+    public State getRequestState() {
+        return requestedState;
+    }
+
     public void initialize(State state) {
         activeState = state;
         requestedState = state;

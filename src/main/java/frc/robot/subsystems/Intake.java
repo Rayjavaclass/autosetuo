@@ -46,6 +46,7 @@ public class Intake extends SubsystemBase {
     private Substate substate;
     private MotionMagicVoltage positionRequest;
     private VoltageOut voltageRequest;
+    private double setpoint;
     double targetRPM = 200;
     public static final double pivotSupplyCurrentLimit = 40;
         double pivotStatorCurrentLimit = 60;
@@ -100,6 +101,7 @@ public class Intake extends SubsystemBase {
     }
 
     public void requestPosition(Position position) {
+        setpoint = position.value;
         pivotMotor.setControl(positionRequest.withPosition(position.value));
     }
 
@@ -172,5 +174,8 @@ public double getTargetRPM() {
             default:
                 break;
         }
+
+        Logger.recordOutput("Intake/Setpoint", setpoint);
+        Logger.recordOutput("Intake/CurrentPosition", getPosition());
     }
 }

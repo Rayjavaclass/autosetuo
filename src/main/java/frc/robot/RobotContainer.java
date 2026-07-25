@@ -64,45 +64,33 @@ public class RobotContainer {
             drivetrain::getEstimatedPose,
             drivetrain::getVelocity
         );
+        
         NamedCommands.registerCommand("Intake", fsm.requestStateCmd(State.INTAKE));
-        NamedCommands.registerCommand("shooting", fsm.requestStateCmd(State.SHOOT));        
-        NamedCommands.registerCommand("Driving", fsm.requestStateCmd(State.INTAKE_AND_SNAKE));
-        NamedCommands.registerCommand("Aiming", drivetrain.setSubstateCmd(Substate.AIM));
-        NamedCommands.registerCommand("Brake", Commands.runOnce(drivetrain::seedFieldCentric)); // or a dedicated brake command if you have one
-        NamedCommands.registerCommand("SetStateIntake", fsm.requestStateCmd(State.INTAKE));
-        NamedCommands.registerCommand("full stop", fsm.requestStateCmd(State.IDLE));
-        NamedCommands.registerCommand("SetStateShoot", fsm.requestStateCmd(State.SHOOT));
-        NamedCommands.registerCommand("RequestIntake", fsm.requestStateCmd(State.INTAKE));
-        NamedCommands.registerCommand("RequestShoot", fsm.requestStateCmd(State.SHOOT));
-        NamedCommands.registerCommand("RequestIdle", fsm.requestStateCmd(State.IDLE));
-        NamedCommands.registerCommand("Snake", fsm.requestStateCmd(State.INTAKE_AND_SNAKE));
-        new EventTrigger("intaking")
-            .onTrue(fsm.requestStateCmd(State.INTAKE))
-            .onFalse(fsm.requestStateCmd(State.STOW));
-
-        new EventTrigger("shooting")
-            .onTrue(fsm.requestStateCmd(State.SHOOT_AND_INTAKE))
-            .onFalse(fsm.requestStateCmd(State.IDLE));
+        NamedCommands.registerCommand("Shoot-5", Commands.sequence(
+            fsm.requestStateCmd(State.SHOOT),
+            Commands.waitSeconds(5),
+            fsm.requestStateCmd(State.IDLE),
+            Commands.waitUntil(() -> fsm.getState() == State.IDLE)
+        ));
+        
         configureFSM();
         configureBindings();
-        
-
-        
-        boolean isCompetition = true;
-
-    // Build an auto chooser. This will use Commands.none() as the default option.
-    // As an example, this will only show autos that start with "comp" while at
-    // competition as defined by the programmer
-
-
-        
     }
+    /**
+     * Reschedules the state-machine master loop. Call this after
+     * CommandScheduler.cancelAll(), which otherwise kills the loop that was
+     * originally scheduled in the constructor and leaves requestStateCmd inert.
+     */
+    public void reinitStateMachine() {
+        fsm.initialize(State.STOW);
+    }
+
     public Command getAutonomousCommand() {
-    // This method loads the auto when it is called, however, it is recommended
-    // to first load your paths/autos when code starts, then return the
-    // pre-loaded auto/path
-    return new PathPlannerAuto("oneswipeleftreturn Auto");
-  }
+        // This method loads the auto when it is called, however, it is recommended
+        // to first load your paths/autos when code starts, then return the
+        // pre-loaded auto/path
+        return new PathPlannerAuto("oneswipeleftreturn Auto");
+    }
 
 
     private void configureFSM() {
@@ -273,6 +261,8 @@ public class RobotContainer {
 
         Logger.recordOutput("Robot Pose", drivetrain.getEstimatedPose());
         Logger.recordOutput("Target Pose", ShotCalculator.getTargetPose());
+
         Logger.recordOutput("Robot State", fsm.getState().toString());
+        Logger.recordOutput("Robot Requested State", fsm.getRequestState());
     }
 }

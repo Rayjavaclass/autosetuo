@@ -17,21 +17,9 @@
           }
         },
         {
-          "type": "wait",
-          "data": {
-            "waitTime": 5.0
-          }
-        },
-        {
           "type": "path",
           "data": {
             "pathName": "intaking Path"
-          }
-        },
-        {
-          "type": "named",
-          "data": {
-            "name": "full stop"
           }
         },
         {
@@ -50,12 +38,6 @@
           "type": "wait",
           "data": {
             "waitTime": 5.0
-          }
-        },
-        {
-          "type": "named",
-          "data": {
-            "name": "full stop"
           }
         },
         {

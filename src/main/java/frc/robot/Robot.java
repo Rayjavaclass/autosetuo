@@ -32,14 +32,12 @@ public class Robot extends LoggedRobot {
     public void robotPeriodic() {
         CommandScheduler.getInstance().run();
         container.periodic();
-        //Logger.recordOutput("Intake current state", intake.getAppliedVoltage());
-        //Logger.recordOutput("current RPM intake", rpmgetter);
-        //Logger.recordOutput("current RPS intake", RotationsPerSecond);
     }
 
     @Override
     public void autonomousInit() {
         CommandScheduler.getInstance().cancelAll();
+        container.reinitStateMachine(); // cancelAll() above killed the FSM loop; re-arm it before the auto runs
         autonomousCommand = container.getAutonomousCommand();
 
         if (autonomousCommand != null) {
