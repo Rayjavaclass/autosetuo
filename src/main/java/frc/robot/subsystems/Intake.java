@@ -49,9 +49,9 @@ public class Intake extends SubsystemBase {
     private double setpoint;
     double targetRPM = 200;
     public static final double pivotSupplyCurrentLimit = 40;
-        double pivotStatorCurrentLimit = 60;
-        public static final double rollerSupplyCurrentLimit = 30,
-        rollerStatorCurrentLimit = 50;
+    public static final double pivotStatorCurrentLimit = 60;
+    public static final double rollerSupplyCurrentLimit = 30,
+    public static final double rollerStatorCurrentLimit = 50;
 
     public Intake(int pivotMotorID, int topRollerMotorID, int bottomRollerMotorID) {
         pivotMotor = new TalonFX(pivotMotorID);
